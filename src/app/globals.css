@@ -149,3 +149,6 @@ html.holding, html.holding * { cursor: grabbing !important; user-select: none; }
 .loop i:nth-child(3)::before { animation-delay: 1.45s; }
 @keyframes pulse { 15% { border-color: var(--mint); color: #fff; box-shadow: 0 0 18px #4fe3b0cc; } 40% { border-color: #4fe3b055; color: #a9eed6; box-shadow: 0 0 8px #4fe3b033; } }
 @keyframes link { 33%, 100% { background-position: 0 0; } }
+
+section h2 { width: fit-content; }
+

@@ -10,6 +10,8 @@ import Repair from "@/components/Repair";
 import Mishaps from "@/components/Mishaps";
 import Catch from "@/components/Catch";
 import SmoothScroll from "@/components/SmoothScroll";
+import Delivery from "@/components/Delivery";
+
 
 const sections = ["projects", "experience", "skills", "contact"];
 
@@ -17,6 +19,7 @@ export default function Home() {
   return (
     <main>
       <SmoothScroll />
+      <Delivery />
       <NetworkBackground />
       <Nav />
       <Agent />
