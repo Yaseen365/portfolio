@@ -105,7 +105,26 @@ export default function Repair() {
       const colors = ["#4fe3b0", "#ff9ecb"];
       const crew = colors.map(cursor);
       crew.forEach((c, i) => put(c, i ? window.innerWidth + 80 : -80, cy));
-      await Promise.all(crew.map((c, i) => rushIn(c, i ? -1 : 1, stops[i], cy)));
+      // phones only: parachute in from the top
+      const parachute = async (c, i) => {
+        const chute = document.createElement("span");
+        chute.textContent = "🪂";
+        chute.style.cssText = "position:absolute;left:2px;bottom:80%;font-size:34px";
+        c.append(chute);
+        put(c, stops[i], -90);
+        await sleep(i * 250);
+        await tween(1400, (t) => {
+          const sway = Math.sin(t * Math.PI * 3) * (1 - t);
+          put(c, stops[i] + sway * 45, -90 + (cy + 90) * smooth(t), sway * 25);
+        });
+        chute.remove();
+        puff(stops[i] - 8, cy + 30);
+        puff(stops[i] + 20, cy + 30);
+        await tween(500, (t) => put(c, stops[i], cy - Math.abs(Math.sin(t * Math.PI * 2)) * 22 * (1 - t)));
+      };
+
+      const onPhone = window.innerWidth < 700;
+      await Promise.all(crew.map((c, i) => (onPhone ? parachute(c, i) : rushIn(c, i ? -1 : 1, stops[i], cy))));
 
       // the bubble sits above whoever is speaking
       const talk = make("talk tail");
