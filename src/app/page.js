@@ -1,13 +1,23 @@
+import HeroName from "@/components/HeroName";
+import AgentLoop from "@/components/AgentLoop";
+import ChatBox from "@/components/ChatBox";
+
+const sections = ["projects", "experience", "skills", "contact"];
+
 export default function Home() {
   return (
     <main>
       <header>
-        <h1>Yaseen</h1>
-        <p>I build AI that does things.</p>
+        <HeroName />
+        <p>I build AI that does things. Ask for something and watch.</p>
+        <AgentLoop />
+        <ChatBox />
       </header>
-      <section id="projects">
-        <h2>Projects</h2>
-      </section>
+      {sections.map((id) => (
+        <section key={id} id={id}>
+          <h2>{id}</h2>
+        </section>
+      ))}
     </main>
   );
 }

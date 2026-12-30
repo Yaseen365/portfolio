@@ -36,3 +36,26 @@ section {
   padding: 12vh 6vw;
   border-top: 1px dashed #8f7cff55;
 }
+
+h1 .hi { font-size: 0.42em; margin-bottom: 0.2em; }
+h1 span { display: inline-block; animation: flow 6s linear infinite; }
+@keyframes flow {
+  0%, 100% { color: var(--ink); }
+  25% { color: var(--violet); }
+  50% { color: var(--mint); }
+  75% { color: var(--pink); }
+}
+
+.loop { display: flex; gap: 12px; font: 0.85rem var(--font-mono), monospace; }
+.loop i { font-style: normal; padding: 6px 14px; border: 1px solid #ffffff33; border-radius: 30px; animation: node 3s infinite; }
+@keyframes node { 0%, 30% { border-color: var(--mint); color: var(--mint); } }
+
+#chat { display: flex; gap: 8px; max-width: 620px; padding: 8px; background: var(--deep); border: 1px solid #8f7cff88; border-radius: 16px; }
+#chat:focus-within { box-shadow: 0 0 0 4px #8f7cff55; }
+#chat input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; padding: 8px 14px; }
+button { font: 600 1rem var(--font-sora), sans-serif; border: 0; border-radius: 10px; padding: 10px 20px; cursor: pointer; background: var(--violet); color: var(--bg); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 10px; }
+.chips span { width: 100%; font-weight: 600; }
+.chips button { background: var(--deep); color: var(--ink); border: 1px solid #ffffff22; }
+
