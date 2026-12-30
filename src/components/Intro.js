@@ -19,6 +19,7 @@ export default function Intro() {
     const root = document.documentElement;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       root.classList.add("bg-on");
+      root.classList.remove("preboot");
       setRunning(false);
       return;
     }
@@ -186,6 +187,7 @@ export default function Intro() {
         }));
         letters.forEach((el, i) => move(el, offsets[i]));
         blocks.forEach((el) => { el.style.opacity = "0"; });
+        root.classList.remove("preboot");
 
         await huddle();
         letters[letters.length - 1].dataset.tilt = 14;

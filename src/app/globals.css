@@ -127,3 +127,6 @@ nav a { display: inline-block; }
 .ball { position: fixed; left: 0; top: 0; z-index: 5; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 4px #fff9; pointer-events: none; }
 .ball.up { z-index: 33; }
 html.holding, html.holding * { cursor: grabbing !important; user-select: none; }
+
+.preboot header, .preboot nav { visibility: hidden; animation: unhide 0s 5s forwards; }
+@keyframes unhide { to { visibility: visible; } }

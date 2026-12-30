@@ -11,7 +11,7 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${sora.variable} ${mono.variable}`}>
+    <html lang="en" className={`${sora.variable} ${mono.variable} preboot`}>
       <body>{children}</body>
     </html>
   );
