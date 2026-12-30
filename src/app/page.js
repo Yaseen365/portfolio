@@ -9,12 +9,14 @@ import Intro from "@/components/Intro";
 import Repair from "@/components/Repair";
 import Mishaps from "@/components/Mishaps";
 import Catch from "@/components/Catch";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const sections = ["projects", "experience", "skills", "contact"];
 
 export default function Home() {
   return (
     <main>
+      <SmoothScroll />
       <NetworkBackground />
       <Nav />
       <Agent />
