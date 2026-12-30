@@ -6,6 +6,7 @@ import NetworkBackground from "@/components/NetworkBackground";
 import Nav from "@/components/Nav";
 import Agent from "@/components/Agent";
 import Intro from "@/components/Intro";
+import Repair from "@/components/Repair";
 
 const sections = ["projects", "experience", "skills", "contact"];
 
@@ -15,6 +16,7 @@ export default function Home() {
       <NetworkBackground />
       <Nav />
       <Agent />
+      <Repair />
       <Intro />
       <header>
         <HeroName />

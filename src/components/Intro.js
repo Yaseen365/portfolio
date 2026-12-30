@@ -59,10 +59,10 @@ export default function Intro() {
       await fly(c, x, y, pace(x - cx, y - cy));
       const ms = pace(d.x, d.y);
       await Promise.all([
-        run(el, [{ transform: el.style.transform }, { transform: "translate(0px, 0px) rotate(0deg)" }], { duration: ms }),
+        run(el, [{ transform: el.style.transform }, { transform: `translate(0px, 0px) rotate(${el.dataset.tilt || 0}deg)` }], { duration: ms }),
         fly(c, x - d.x, y - d.y, ms),
       ]);
-      el.style.transform = "";
+      el.style.transform = el.dataset.tilt ? `rotate(${el.dataset.tilt}deg)` : "";
     };
     const move = (el, d) => {
       el.style.transform = `translate(${d.x}px, ${d.y}px) rotate(${d.r}deg)`;
@@ -120,13 +120,13 @@ export default function Intro() {
       root.classList.remove("booting");
       [...letters, ...blocks].forEach((el) => { el.style.transform = ""; el.style.opacity = ""; });
     }
-    const end = () => {
+    const end = (skipped) => {
       finish();
       setRunning(false);
-      window.dispatchEvent(new Event("intro:done"));
+      window.dispatchEvent(new CustomEvent("intro:done", { detail: { skipped } }));
     };
-    skip.current = end;
-    const onKey = (e) => { if (e.key === "Escape" && !dead) end(); };
+    skip.current = () => end(true);
+    const onKey = (e) => { if (e.key === "Escape" && !dead) end(true); };
     window.addEventListener("keydown", onKey);
 
     async function play() {
@@ -140,6 +140,8 @@ export default function Intro() {
         blocks.forEach((el) => { el.style.opacity = "0"; });
 
         await huddle();
+        letters[letters.length - 1].dataset.tilt = 14;
+        document.getElementById("chat").dataset.tilt = 4;
 
         const away = blocks.map((el) => {
           const r = el.getBoundingClientRect();
@@ -165,7 +167,7 @@ export default function Intro() {
           await fly(c, j === 1 ? w + 60 : -60, h * 0.5, 900);
         });
         await Promise.all([...nameCrew, ...blockCrew]);
-        end();
+        end(false);
       } catch {
         // skipped
       }
