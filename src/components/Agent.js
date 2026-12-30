@@ -10,6 +10,7 @@ export default function Agent() {
   useEffect(() => {
     let run = 0;
     let acting = false;
+    let finished = false;
     const pos = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
     const ease = (t) => 0.5 - Math.cos(Math.PI * t) / 2;
@@ -55,6 +56,7 @@ export default function Agent() {
     const log = (step) => setSteps((list) => [...list, step]);
 
     function stop() {
+      finished = false;
       run++;
       acting = false;
       setPhase("idle");
@@ -98,11 +100,19 @@ export default function Agent() {
           await move(card, id);
           click();
           if (!card.classList.contains("open")) card.click();
-          await wait(2000, id);
+          await wait(300, id);
         }
 
         log("Done. The mouse is yours.");
-        await wait(1200, id);
+        await wait(500, id);
+
+        // give the mouse back, but keep the terminal open
+        acting = false;
+        finished = true;
+        document.documentElement.classList.remove("agent-on");
+        setPhase("done");
+
+        await wait(3000, id);
         stop();
       } catch {
         // cancelled by the visitor
@@ -111,34 +121,35 @@ export default function Agent() {
 
     const track = (e) => { if (!acting) { pos.x = e.clientX; pos.y = e.clientY; } };
     const onKey = (e) => { if (e.key === "Escape") stop(); };
+    const interrupt = () => { if (!finished) stop(); };
 
     window.addEventListener("agent:go", go);
     window.addEventListener("pointermove", track);
     window.addEventListener("keydown", onKey);
-    window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
+    window.addEventListener("wheel", interrupt, { passive: true });
+    window.addEventListener("touchstart", interrupt, { passive: true });
 
     return () => {
       stop();
       window.removeEventListener("agent:go", go);
       window.removeEventListener("pointermove", track);
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("wheel", interrupt);
+      window.removeEventListener("touchstart", interrupt);
     };
   }, []);
 
   return (
     <>
       {phase === "saying" && <div className="say" role="status">Relax, let me take you there.</div>}
-      {phase === "acting" && (
-        <>
-          <div className="glow" />
-          <div className="log">
-            {steps.map((step, i) => <div key={i}>› {step}</div>)}
-            <button onClick={() => stopRef.current()}>Stop (Esc)</button>
-          </div>
-        </>
+      {phase === "acting" && <div className="glow" />}
+      {(phase === "acting" || phase === "done") && (
+        <div className="log">
+          {steps.map((step, i) => <div key={i}>› {step}</div>)}
+          <button onClick={() => stopRef.current()}>
+            {phase === "done" ? "Close" : "Stop (Esc)"}
+          </button>
+        </div>
       )}
       <svg ref={cursor} className="agent" width="34" height="34" viewBox="0 0 28 28" aria-hidden="true">
         <path d="M3 2l18 9-8 2-3 8z" fill="#8f7cff" stroke="#fff" strokeWidth="0.8" strokeLinejoin="round" />
