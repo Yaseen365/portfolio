@@ -18,7 +18,7 @@ export default function ChatBox() {
     const key = findIntent(text);
     if (!key) return setReply("Try asking about projects, experience, skills or contact.");
     setReply("");
-    document.getElementById(key)?.scrollIntoView({ behavior: "smooth" });
+    window.dispatchEvent(new CustomEvent("agent:go", { detail: { key, text } }));
   }
 
   return (

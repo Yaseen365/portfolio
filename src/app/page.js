@@ -3,6 +3,8 @@ import AgentLoop from "@/components/AgentLoop";
 import ChatBox from "@/components/ChatBox";
 import Projects from "@/components/Projects";
 import NetworkBackground from "@/components/NetworkBackground";
+import Nav from "@/components/Nav";
+import Agent from "@/components/Agent";
 
 const sections = ["projects", "experience", "skills", "contact"];
 
@@ -10,6 +12,8 @@ export default function Home() {
   return (
     <main>
       <NetworkBackground />
+      <Nav />
+      <Agent />
       <header>
         <HeroName />
         <p>I build AI that does things. Ask for something and watch.</p>
