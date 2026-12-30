@@ -48,7 +48,7 @@ export default function Repair() {
     async function rushIn(c, dir, stop, y) {
       const edge = dir > 0 ? -60 : window.innerWidth + 20;
       await tween(500, (t) => put(c, edge + dir * 70 * smooth(t), y));
-      await sleep(500);
+      await sleep(200);
       await tween(300, (t) => put(c, edge + dir * 70 * (1 - smooth(t)), y));
 
       const distance = Math.abs(stop - edge);
@@ -97,7 +97,7 @@ export default function Repair() {
         [{ rotate: "14deg" }, { rotate: "28deg" }],
         { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }
       );
-      await sleep(2000);
+      await sleep(500);
       if (dead) return;
 
       const cy = window.innerHeight * 0.52;
@@ -110,9 +110,9 @@ export default function Repair() {
       // the bubble sits above whoever is speaking
       const talk = make("talk tail");
       const chat = [
-        [0, "psst… are they gone? 👀"],
-        [1, "Yep. We left it crooked 🙈"],
-        [0, "Fix it quietly 🤫"],
+        [0, "They gone? 👀"],
+        [1, "Yep 🙈"],
+        [0, "Fix it, quietly 🤫"],
       ];
       for (const [who, message] of chat) {
         talk.textContent = `${["Bolt", "Nova"][who]}: ${message}`;
@@ -124,7 +124,7 @@ export default function Repair() {
           [0, -14, 14, -10, 10, 0].map((x) => ({ translate: `${x}px 0` })),
           { duration: 700, easing: "ease-in-out" }
         );
-        await sleep(1600);
+        await sleep(1100);
       }
       talk.remove();
 
