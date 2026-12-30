@@ -5,6 +5,7 @@ import Projects from "@/components/Projects";
 import NetworkBackground from "@/components/NetworkBackground";
 import Nav from "@/components/Nav";
 import Agent from "@/components/Agent";
+import Intro from "@/components/Intro";
 
 const sections = ["projects", "experience", "skills", "contact"];
 
@@ -14,6 +15,7 @@ export default function Home() {
       <NetworkBackground />
       <Nav />
       <Agent />
+      <Intro />
       <header>
         <HeroName />
         <p>I build AI that does things. Ask for something and watch.</p>

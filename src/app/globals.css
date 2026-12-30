@@ -81,3 +81,11 @@ nav a { color: var(--ink); text-decoration: none; text-transform: capitalize; fo
 .say { position: fixed; left: 0; right: 0; bottom: 28%; margin: auto; width: fit-content; max-width: 92%; z-index: 19; padding: 14px 28px; text-align: center; font-weight: 600; background: var(--mint); color: #07120e; border: 2px solid #fff; border-radius: 30px; box-shadow: 0 0 40px #4fe3b0cc; pointer-events: none; }
 
 .say .typing::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 3px; vertical-align: -0.12em; background: currentColor; }
+
+h1 span { will-change: transform; }
+html.booting { overflow: hidden; }
+html.booting #chat, html.booting .chips, html.booting nav { pointer-events: none; }
+.crew { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; }
+.talk { position: fixed; z-index: 31; translate: -50% -50%; width: max-content; max-width: 92vw; padding: 6px 12px; border-radius: 16px; color: #0c0d16; font-weight: 800; font-size: 0.9rem; }
+.skip { position: fixed; right: 16px; bottom: 16px; z-index: 32; }
+
