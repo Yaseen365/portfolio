@@ -157,7 +157,10 @@ export default function Repair() {
         c.remove();
       }));
 
-      if (!dead) setGreeting(true);
+      if (!dead) {
+        setGreeting(true);
+        window.dispatchEvent(new Event("catch:start"));
+      }
     }
 
     window.addEventListener("intro:done", onDone);

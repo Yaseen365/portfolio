@@ -122,3 +122,8 @@ nav a { display: inline-block; }
 .scan i { position: absolute; left: 0; right: 0; height: 3px; background: #2ee6ff; box-shadow: 0 0 12px #2ee6ff; animation: beam 0.7s ease-in-out infinite alternate; }
 .scan b { position: absolute; left: 0; top: 100%; padding: 3px 7px; background: #07080e; color: #2ee6ff; font: 12px var(--font-mono), monospace; white-space: nowrap; }
 @keyframes beam { from { top: 0; } to { top: 100%; } }
+
+.crew.player { z-index: 5; }
+.ball { position: fixed; left: 0; top: 0; z-index: 5; width: 12px; height: 12px; margin: -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 14px 4px #fff9; pointer-events: none; }
+.ball.up { z-index: 33; }
+html.holding, html.holding * { cursor: grabbing !important; user-select: none; }

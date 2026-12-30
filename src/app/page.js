@@ -8,6 +8,7 @@ import Agent from "@/components/Agent";
 import Intro from "@/components/Intro";
 import Repair from "@/components/Repair";
 import Mishaps from "@/components/Mishaps";
+import Catch from "@/components/Catch";
 
 const sections = ["projects", "experience", "skills", "contact"];
 
@@ -19,6 +20,7 @@ export default function Home() {
       <Agent />
       <Repair />
       <Mishaps />
+      <Catch />
       <Intro />
       <header>
         <HeroName />
