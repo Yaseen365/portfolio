@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { cursorSvg } from "@/lib/cursor";
 
+const SEEN = "intro-seen";
 const COLORS = ["#4fe3b0", "#ffd23f", "#ff9ecb", "#5ecbff"];
 const TOOLS = ["🔧", "🔨", "🧲", "📏", "🪛", "🧰"];
 const at = (x, y) => `translate(${x}px, ${y}px)`;
@@ -17,10 +18,16 @@ export default function Intro() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem(SEEN) === "1"; } catch {}
+
+    if (calm || seen) {
       root.classList.add("bg-on");
       root.classList.remove("preboot");
       setRunning(false);
+      // the ball game and mishaps wait for this signal
+      window.dispatchEvent(new CustomEvent("intro:done", { detail: { skipped: true } }));
       return;
     }
 
@@ -170,6 +177,7 @@ export default function Intro() {
     }
     const end = (skipped) => {
       finish();
+      try { sessionStorage.setItem(SEEN, "1"); } catch {}
       root.classList.add("bg-on");
       setRunning(false);
       window.dispatchEvent(new CustomEvent("intro:done", { detail: { skipped } }));

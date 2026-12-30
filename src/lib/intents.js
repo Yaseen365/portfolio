@@ -1,6 +1,6 @@
 const intents = {
-  projects: /project|work|built/i,
-  experience: /experien|job|intern|background/i,
+  projects: /project|\bwork\b(?!\s*experience)|built/i,
+  experience: /experien|job|intern|background|worked/i,
   skills: /skill|stack|tech/i,
   contact: /contact|hire|email|reach/i,
 };

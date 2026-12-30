@@ -130,3 +130,12 @@ html.holding, html.holding * { cursor: grabbing !important; user-select: none; }
 
 .preboot header, .preboot nav { visibility: hidden; animation: unhide 0s 5s forwards; }
 @keyframes unhide { to { visibility: visible; } }
+
+.carried { position: fixed; z-index: 29; pointer-events: none; background: var(--deep); color: var(--ink); border: 1px solid var(--mint); box-shadow: 0 10px 30px #000a; white-space: nowrap; }
+.tag.nudge { left: auto; right: 0; bottom: auto; top: 100%; translate: none; padding: 5px 12px; font-size: 0.85rem; background-color: var(--mint); }
+
+.scrap { padding: 8px 14px; border-radius: 10px; font-weight: 600; }
+.bin { position: fixed; z-index: 28; font-size: 40px; line-height: 1; pointer-events: none; animation: pop 0.3s ease-out; }
+@keyframes pop { from { scale: 0; } }
+#chat .clear { background: none; color: var(--ink); padding: 0 8px; opacity: 0.6; }
+#chat .clear:hover { opacity: 1; }
