@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { cursorSvg } from "@/lib/cursor";
 
 const COLORS = ["#4fe3b0", "#ffd23f", "#ff9ecb", "#5ecbff"];
+const TOOLS = ["🔧", "🔨", "🧲", "📏", "🪛", "🧰"];
 const at = (x, y) => `translate(${x}px, ${y}px)`;
 const pace = (dx, dy) => 600 + Math.hypot(dx, dy) * 0.7;
 const centre = (el) => {
@@ -14,18 +16,23 @@ export default function Intro() {
   const skip = useRef(() => {});
 
   useEffect(() => {
+    const root = document.documentElement;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      root.classList.add("bg-on");
       setRunning(false);
       return;
     }
 
     let dead = false;
     const anims = [];
-    const root = document.documentElement;
     const w = window.innerWidth, h = window.innerHeight;
     const layer = document.createElement("div");
+    const glow = document.createElement("div");
+    glow.className = "glow";
+    layer.append(glow);
     document.body.append(layer);
     root.classList.add("booting");
+    root.classList.remove("bg-on");
     window.scrollTo(0, 0);
     setRunning(true);
 
@@ -41,10 +48,17 @@ export default function Intro() {
       await anim.finished;
     };
 
-    const cursor = (color, size, x, y) => {
+    const cursor = (color, size, x, y, tag) => {
       const c = document.createElement("div");
       c.className = "crew";
-      c.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 28 28"><path d="M3 2l18 9-8 2-3 8z" fill="${color}" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/></svg>`;
+      c.innerHTML = cursorSvg(color, size);
+      if (tag) {
+        const label = document.createElement("span");
+        label.className = "tag";
+        label.textContent = tag;
+        label.style.background = color;
+        c.append(label);
+      }
       c.style.transform = at(x, y);
       layer.append(c);
       return c;
@@ -55,13 +69,16 @@ export default function Intro() {
     };
     const drag = async (c, el, d) => {
       const [x, y] = centre(el);
-      const [cx, cy] = new DOMMatrix(c.style.transform).transformPoint ? [new DOMMatrix(c.style.transform).e, new DOMMatrix(c.style.transform).f] : [0, 0];
-      await fly(c, x, y, pace(x - cx, y - cy));
+      const now = new DOMMatrix(c.style.transform);
+      await fly(c, x, y, pace(x - now.e, y - now.f));
+      el.classList.add("held");
       const ms = pace(d.x, d.y);
+      const tilt = el.dataset.tilt || 0;
       await Promise.all([
-        run(el, [{ transform: el.style.transform }, { transform: `translate(0px, 0px) rotate(${el.dataset.tilt || 0}deg)` }], { duration: ms }),
+        run(el, [{ transform: el.style.transform }, { transform: `translate(0px, 0px) rotate(${tilt}deg)` }], { duration: ms }),
         fly(c, x - d.x, y - d.y, ms),
       ]);
+      el.classList.remove("held");
       el.style.transform = el.dataset.tilt ? `rotate(${el.dataset.tilt}deg)` : "";
     };
     const move = (el, d) => {
@@ -93,7 +110,7 @@ export default function Intro() {
       const lines = [
         ["Boss", "Team, look at this mess! 😳"],
         ["Squad", "What do we do? 🤔"],
-        ["Boss", "Rule number one… ☝️"],
+        ["Boss", "Grab your tools… 🧰"],
         ["Squad", "Obey the master! 👑"],
       ];
       for (const [who, message] of lines) {
@@ -110,7 +127,33 @@ export default function Intro() {
         );
         await sleep(1500);
       }
-      layer.replaceChildren();
+      talk.remove();
+
+      // everyone goes back to the sides to fetch tools
+      await Promise.all([
+        fly(boss, bx, -120, 900),
+        ...squad.map((c, i) => fly(c, i % per < per / 2 ? -80 : w + 80, h * (0.3 + Math.random() * 0.5), 900, i * 35)),
+      ]);
+      boss.remove();
+      squad.forEach((c) => c.remove());
+      await sleep(500);
+    }
+
+    async function powerOn() {
+      const x = w * 0.76, y = h * 0.4;
+      const c = cursor("#8f7cff", 48, w + 80, h * 0.8, "⚡ power on");
+      run(glow, [{ opacity: 1 }, { opacity: 0 }], { duration: 900 }).catch(() => {});
+      await fly(c, x, y, 1200);
+      await sleep(250);
+      await run(c.firstChild, [{ scale: 1 }, { scale: 0.65 }, { scale: 1 }], { duration: 300 });
+      const ripple = document.createElement("div");
+      ripple.className = "ripple";
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      layer.append(ripple);
+      root.classList.add("bg-on");
+      await sleep(900);
+      await fly(c, w + 80, h * 0.2, 1000);
     }
 
     function finish() {
@@ -118,10 +161,15 @@ export default function Intro() {
       anims.forEach((a) => a.cancel());
       layer.remove();
       root.classList.remove("booting");
-      [...letters, ...blocks].forEach((el) => { el.style.transform = ""; el.style.opacity = ""; });
+      [...letters, ...blocks].forEach((el) => {
+        el.style.transform = "";
+        el.style.opacity = "";
+        el.classList.remove("held");
+      });
     }
     const end = (skipped) => {
       finish();
+      root.classList.add("bg-on");
       setRunning(false);
       window.dispatchEvent(new CustomEvent("intro:done", { detail: { skipped } }));
     };
@@ -156,17 +204,19 @@ export default function Intro() {
         blocks.forEach((el, i) => { move(el, away[i]); el.style.opacity = ""; });
 
         const nameCrew = letters.map(async (el, i) => {
-          const c = cursor(COLORS[i % 4], 34, i % 2 ? w + 40 : -40, Math.random() * h);
+          const c = cursor(COLORS[i % 4], 34, i % 2 ? w + 40 : -40, Math.random() * h, TOOLS[i % TOOLS.length]);
           await sleep(i * 120);
           await drag(c, el, offsets[i]);
           await fly(c, i % 2 ? w + 60 : -60, Math.random() * h, 900);
         });
+        const lines = ["🔨 hammer time", "🧲 magnet ready", "📏 measuring"];
         const blockCrew = [0, 1, 2].map(async (j) => {
-          const c = cursor(COLORS[j], 40, j === 1 ? w + 40 : -40, h * (0.2 + j * 0.3));
+          const c = cursor(COLORS[j], 40, j === 1 ? w + 40 : -40, h * (0.2 + j * 0.3), lines[j]);
           for (let i = j; i < blocks.length; i += 3) await drag(c, blocks[i], away[i]);
           await fly(c, j === 1 ? w + 60 : -60, h * 0.5, 900);
         });
         await Promise.all([...nameCrew, ...blockCrew]);
+        await powerOn();
         end(false);
       } catch {
         // skipped

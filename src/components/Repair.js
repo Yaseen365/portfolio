@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { cursorSvg } from "@/lib/cursor";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const tween = (ms, update) =>
@@ -31,10 +32,57 @@ export default function Repair() {
     };
     const cursor = (color) => {
       const c = make("crew");
-      c.innerHTML = `<svg width="40" height="40" viewBox="0 0 28 28"><path d="M3 2l18 9-8 2-3 8z" fill="${color}" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/></svg>`;
+      c.innerHTML = cursorSvg(color, 40);
       return c;
     };
     const put = (c, x, y, lean = 0) => { c.style.transform = `translate(${x}px, ${y}px) rotate(${lean}deg)`; };
+
+    const puff = (x, y) => {
+      const d = make("dust");
+      d.style.left = `${x}px`;
+      d.style.top = `${y}px`;
+      setTimeout(() => d.remove(), 600);
+    };
+
+    // peek from the edge, rush in, brake hard, rock back
+    async function rushIn(c, dir, stop, y) {
+      const edge = dir > 0 ? -60 : window.innerWidth + 20;
+      await tween(500, (t) => put(c, edge + dir * 70 * smooth(t), y));
+      await sleep(500);
+      await tween(300, (t) => put(c, edge + dir * 70 * (1 - smooth(t)), y));
+
+      const distance = Math.abs(stop - edge);
+      const cruise = 450, brake = 750;
+      const speed = distance / (cruise + brake / 2);
+      const mark = make("skid");
+      const startOfSkid = edge + dir * speed * cruise;
+      let lastPuff = 0;
+
+      await tween(cruise + brake, (t) => {
+        const time = t * (cruise + brake);
+        const b = Math.max(0, (time - cruise) / brake);
+        const travelled = time < cruise ? speed * time : speed * cruise + speed * brake * (b - (b * b) / 2);
+        const x = edge + dir * travelled;
+        put(c, x, y, dir * 24 * Math.min(1, b * 4));
+        if (b > 0) {
+          mark.style.left = `${Math.min(startOfSkid, x) + 10}px`;
+          mark.style.top = `${y + 38}px`;
+          mark.style.width = `${Math.abs(x - startOfSkid)}px`;
+          if (time - lastPuff > 90 && b < 0.8) {
+            lastPuff = time;
+            puff(x + 10, y + 36);
+          }
+        }
+      });
+      mark.classList.add("gone");
+      setTimeout(() => mark.remove(), 900);
+
+      await tween(600, (t) => {
+        const fade = 1 - t;
+        put(c, stop - dir * 16 * Math.sin(t * Math.PI * 2) * fade, y, dir * 24 * Math.cos(t * Math.PI * 3) * fade);
+      });
+      put(c, stop, y);
+    }
 
     async function onDone({ detail }) {
       const letters = document.querySelectorAll("h1 span");
@@ -49,46 +97,37 @@ export default function Repair() {
         [{ rotate: "14deg" }, { rotate: "28deg" }],
         { duration: 900, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }
       );
-      await sleep(2400);
+      await sleep(2000);
       if (dead) return;
 
-      // rush in and brake
       const cy = window.innerHeight * 0.52;
       const stops = [window.innerWidth / 2 - 100, window.innerWidth / 2 + 60];
       const colors = ["#4fe3b0", "#ff9ecb"];
-      const crew = await Promise.all(colors.map(async (color, i) => {
-        const c = cursor(color);
-        const dir = i ? -1 : 1;
-        const from = stops[i] - dir * (window.innerWidth / 2 + 100);
-        let skidded = false;
-        await tween(1700, (t) => {
-          const u = t - 1;
-          const k = 1 + 2.4 * u * u * u + 1.4 * u * u;
-          const lean = dir * 28 * Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.35) / 0.65)));
-          put(c, from + (stops[i] - from) * k, cy, lean);
-          if (!skidded && k >= 1) {
-            skidded = true;
-            const mark = make("skid", dir > 0 ? "SCREEECH! 💨" : "💨 SKRRT!");
-            mark.style.left = `${stops[i] - (dir > 0 ? 150 : -40)}px`;
-            mark.style.top = `${cy + 40}px`;
-            setTimeout(() => mark.remove(), 1600);
-          }
-        });
-        return c;
-      }));
+      const crew = colors.map(cursor);
+      crew.forEach((c, i) => put(c, i ? window.innerWidth + 80 : -80, cy));
+      await Promise.all(crew.map((c, i) => rushIn(c, i ? -1 : 1, stops[i], cy)));
 
-      // talk it over
-      const talk = make("talk");
-      talk.style.left = "50%";
-      talk.style.top = `${cy - 40}px`;
-      for (const [who, message] of [[0, "Wait, wait! 😱"], [1, "We left it crooked! 🙈"], [0, "Fix it. Quietly. 🤫"]]) {
+      // the bubble sits above whoever is speaking
+      const talk = make("talk tail");
+      const chat = [
+        [0, "psst… are they gone? 👀"],
+        [1, "Yep. We left it crooked 🙈"],
+        [0, "Fix it quietly 🤫"],
+      ];
+      for (const [who, message] of chat) {
         talk.textContent = `${["Bolt", "Nova"][who]}: ${message}`;
         talk.style.background = colors[who];
-        await sleep(1500);
+        talk.style.setProperty("--tail", colors[who]);
+        talk.style.left = `${Math.min(window.innerWidth - 130, Math.max(130, stops[who] + 20))}px`;
+        talk.style.top = `${cy - 14}px`;
+        crew[who].firstChild.animate(
+          [0, -14, 14, -10, 10, 0].map((x) => ({ translate: `${x}px 0` })),
+          { duration: 700, easing: "ease-in-out" }
+        );
+        await sleep(1600);
       }
       talk.remove();
 
-      // fix both
       await Promise.all(items.map(async (el, i) => {
         const c = crew[i];
         const grip = () => {
@@ -105,13 +144,11 @@ export default function Repair() {
         const from = parseFloat(getComputedStyle(el).rotate) || 0;
         el.style.rotate = `${from}deg`;
         if (i === 0) swing.cancel();
-        el.classList.add("held");
         await tween(2200, (t) => {
           el.style.rotate = `${from * (1 - smooth(t))}deg`;
           put(c, ...grip());
         });
         el.style.rotate = "";
-        el.classList.remove("held");
         delete el.dataset.tilt;
         [x, y] = grip();
         const exit = i ? window.innerWidth + 60 : -60;
