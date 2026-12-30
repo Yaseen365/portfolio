@@ -1,6 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
+function TypedText({ text }) {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    if (count >= text.length) return;
+    const timer = setTimeout(() => setCount(count + 1), 40);
+    return () => clearTimeout(timer);
+  }, [count, text]);
+
+  return <span className="typing">{text.slice(0, count)}</span>;
+}
+
 export default function Agent() {
   const cursor = useRef(null);
   const [phase, setPhase] = useState("idle");
@@ -70,7 +82,7 @@ export default function Agent() {
       try {
         setSteps([]);
         setPhase("saying");
-        await wait(1500, id);
+        await wait(2200, id);
 
         acting = true;
         setPhase("acting");
@@ -141,7 +153,11 @@ export default function Agent() {
 
   return (
     <>
-      {phase === "saying" && <div className="say" role="status">Relax, let me take you there.</div>}
+      {phase === "saying" && (
+        <div className="say" role="status">
+          <TypedText text="Relax, let me take you there." />
+        </div>
+      )}
       {phase === "acting" && <div className="glow" />}
       {(phase === "acting" || phase === "done") && (
         <div className="log">
