@@ -46,7 +46,7 @@ h1 span { display: inline-block; animation: flow 6s linear infinite; }
   75% { color: var(--pink); }
 }
 
-.loop { display: flex; gap: 12px; font: 0.85rem var(--font-mono), monospace; }
+.loop { display: flex; gap: 28px; font: 0.85rem var(--font-mono), monospace; }
 .loop i { font-style: normal; padding: 6px 14px; border: 1px solid #ffffff33; border-radius: 30px; animation: node 3s infinite; }
 @keyframes node { 0%, 30% { border-color: var(--mint); color: var(--mint); } }
 
@@ -142,3 +142,10 @@ html.holding, html.holding * { cursor: grabbing !important; user-select: none; }
 @media (max-width: 700px) {
   h1 { font-size: 19vw; }
 }
+
+.loop i { position: relative; border-color: #4fe3b055; color: #a9eed6; box-shadow: 0 0 8px #4fe3b033; animation-name: pulse; animation-timing-function: ease-in-out; }
+.loop i + i::before { content: ""; position: absolute; right: calc(100% + 1px); top: calc(50% - 1px); width: 28px; height: 2px; background: linear-gradient(90deg, #4fe3b055 35%, #d5fff0 50%, #4fe3b055 65%) 100% 0 / 300% 100%; box-shadow: 0 0 8px #4fe3b066; animation: link 3s linear infinite; }
+.loop i:nth-child(2)::before { animation-delay: 0.45s; }
+.loop i:nth-child(3)::before { animation-delay: 1.45s; }
+@keyframes pulse { 15% { border-color: var(--mint); color: #fff; box-shadow: 0 0 18px #4fe3b0cc; } 40% { border-color: #4fe3b055; color: #a9eed6; box-shadow: 0 0 8px #4fe3b033; } }
+@keyframes link { 33%, 100% { background-position: 0 0; } }

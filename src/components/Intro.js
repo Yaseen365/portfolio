@@ -110,7 +110,7 @@ export default function Intro() {
           return fly(c, bx - Math.cos(angle) * radius * spread - 6, by + Math.sin(angle) * radius, 1100);
         }),
       ]);
-      await sleep(1000);
+      await sleep(600);
 
       const talk = document.createElement("div");
       talk.className = "talk";
@@ -133,7 +133,7 @@ export default function Intro() {
             { duration: 450, delay: i * 40, easing: "ease-in-out" }
           )
         );
-        await sleep(1500);
+        await sleep(1100);
       }
       talk.remove();
 
@@ -154,13 +154,54 @@ export default function Intro() {
       await fly(c, x, y, 1200);
       await sleep(250);
       await run(c.firstChild, [{ scale: 1 }, { scale: 0.65 }, { scale: 1 }], { duration: 300 });
-      const ripple = document.createElement("div");
-      ripple.className = "ripple";
-      ripple.style.left = `${x}px`;
-      ripple.style.top = `${y}px`;
-      layer.append(ripple);
+            const reach = Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+      const spawn = (css, frames, options) => {
+        const el = document.createElement("div");
+        el.className = "burst";
+        el.style.cssText = `position:fixed;left:${x}px;top:${y}px;border-radius:50%;pointer-events:none;z-index:29;${css}`;
+        layer.append(el);
+        anims.push(el.animate(frames, { fill: "both", ...options }));
+      };
+
+      // soft flash at the click
+      spawn(
+        "width:520px;height:520px;margin:-260px;background:radial-gradient(circle,#fff 0,#8f7cffaa 14%,#4fe3b033 40%,transparent 68%)",
+        [{ scale: 0.1, opacity: 1 }, { scale: 1.3, opacity: 0 }],
+        { duration: 900, easing: "ease-out" }
+      );
+      // three glowing rings, one after another
+      ["#8f7cff", "#4fe3b0", "#ff9ecb"].forEach((color, i) =>
+        spawn(
+          `width:${reach * 2}px;height:${reach * 2}px;margin:-${reach}px;border:2px solid ${color};box-shadow:0 0 24px ${color},inset 0 0 24px ${color}`,
+          [{ scale: 0.01, opacity: 1 }, { scale: 1, opacity: 0 }],
+          { duration: 1300, delay: i * 160, easing: "cubic-bezier(.2,.7,.3,1)" }
+        )
+      );
+      // sparks flying out
+      for (let i = 0; i < 22; i++) {
+        const angle = (i / 22) * Math.PI * 2;
+        const far = 90 + Math.random() * 160;
+        const color = COLORS[i % 4];
+        spawn(
+          `width:6px;height:6px;margin:-3px;background:${color};box-shadow:0 0 10px ${color}`,
+          [
+            { translate: "0px 0px", opacity: 1 },
+            { translate: `${Math.cos(angle) * far}px ${Math.sin(angle) * far}px`, opacity: 0, scale: 0.3 },
+          ],
+          { duration: 800 + Math.random() * 400, easing: "cubic-bezier(.15,.7,.3,1)" }
+        );
+      }
+      // the background spreads out from the click
+      const network = document.querySelector(".network");
+      anims.push(network.animate(
+        [
+          { opacity: 1, clipPath: `circle(0px at ${x}px ${y}px)` },
+          { opacity: 1, clipPath: `circle(${reach}px at ${x}px ${y}px)` },
+        ],
+        { duration: 1400, easing: "cubic-bezier(.3,.6,.3,1)" }
+      ));
       root.classList.add("bg-on");
-      await sleep(900);
+      await sleep(1300);
       await fly(c, w + 80, h * 0.2, 1000);
     }
 

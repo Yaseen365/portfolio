@@ -143,7 +143,7 @@ export default function Repair() {
           [0, -14, 14, -10, 10, 0].map((x) => ({ translate: `${x}px 0` })),
           { duration: 700, easing: "ease-in-out" }
         );
-        await sleep(1100);
+        await sleep(650);
       }
       talk.remove();
 
