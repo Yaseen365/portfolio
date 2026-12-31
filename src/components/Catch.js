@@ -63,6 +63,14 @@ export default function Catch() {
       let owner = 0, timer = -1.6, moved = false, miss = false;
       let offset = 0, lastScroll = window.scrollY, last = performance.now();
       let pointer = { x: 0, y: 0 }, trail = [];
+      let depth = 0; // 0 = up close, 1 = far away
+
+      // where a point appears once the game has moved back
+      const project = (x, y) => {
+        const cx = window.innerWidth / 2, cy = window.innerHeight * 0.35;
+        const k = 1 - 0.4 * depth;
+        return [cx + (x - cx) * k, cy + (y - cy) * k];
+      };
 
       const tip = (p) => [p.x + 3, p.y + offset - p.hop - 5];
 
@@ -80,10 +88,11 @@ export default function Catch() {
       };
 
       on("pointerdown", (e) => {
+        const [seenX, seenY] = project(ball.x, ball.y);
         const blocked =
           e.target.closest?.("button, a, input") ||
           document.documentElement.classList.contains("agent-on") ||
-          Math.hypot(e.clientX - ball.x, e.clientY - ball.y) > 34;
+          Math.hypot(e.clientX - seenX, e.clientY - seenY) > 34;
         if (blocked) return;
         e.preventDefault();
         ball.state = "user";
@@ -121,6 +130,12 @@ export default function Catch() {
         frame = requestAnimationFrame(step);
         const dt = clamp((now - last) / 1000, 0, 0.033);
         last = now;
+
+        // drift into the distance while the visitor reads or the agent drives
+        const busy =
+          window.scrollY > window.innerHeight * 0.3 ||
+          document.documentElement.classList.contains("agent-on");
+        depth += ((busy && ball.state !== "user" ? 1 : 0) - depth) * Math.min(1, dt * 2.5); 
 
         // lag behind on scroll, then slide back down
         const scrolled = window.scrollY - lastScroll;
@@ -198,11 +213,15 @@ export default function Catch() {
             p.x += clamp((clamp(p.tx, 6, window.innerWidth - 40) - p.x) * 5, -520, 520) * dt;
             p.y += clamp((p.ty - p.y) * 4, -300, 300) * dt;
           }
-          p.el.style.transform = `translate(${p.x}px, ${p.y + offset - p.hop}px)`;
+          const [sx, sy] = project(p.x, p.y + offset - p.hop);
+          p.el.style.transform = `translate(${sx}px, ${sy}px) scale(${1 - 0.45 * depth})`;
+          p.el.style.opacity = 1 - 0.5 * depth;
         });
         if (ball.state === "held") [ball.x, ball.y] = tip(players[owner]);
         ballEl.classList.toggle("up", ball.state === "user");
-        ballEl.style.transform = `translate(${ball.x}px, ${ball.y}px)`;
+        const [bx, by] = project(ball.x, ball.y);
+        ballEl.style.transform = `translate(${bx}px, ${by}px) scale(${1 - 0.45 * depth})`;
+        ballEl.style.opacity = 1 - 0.5 * depth;
       }
       frame = requestAnimationFrame(step);
     }

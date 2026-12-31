@@ -152,3 +152,8 @@ html.holding, html.holding * { cursor: grabbing !important; user-select: none; }
 
 section h2 { width: fit-content; }
 
+.crew.player .tag { bottom: calc(100% + 14px); }
+
+.crew.player, .ball { z-index: -1; }
+.crew.player { transform-origin: 0 0; }
+.ball.up { z-index: 33; }
