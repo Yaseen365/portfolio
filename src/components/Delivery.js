@@ -24,12 +24,13 @@ export default function Delivery() {
       const helper = document.createElement("div");
       helper.className = "crew";
       helper.dataset.tilt = "0"; // pauses random mishaps while it works
-      helper.innerHTML = cursorSvg(color, 46);
+      helper.innerHTML = cursorSvg(color, fast ? 28 : 46);
       helper.style.opacity = "0";
       const tag = document.createElement("span");
       tag.className = "tag";
       tag.style.backgroundColor = color;
       tag.textContent = "✊ pulling";
+      tag.hidden = fast;
       helper.append(tag);
       document.body.append(helper);
       helpers.add(helper);

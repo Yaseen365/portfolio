@@ -167,8 +167,10 @@ export default function Agent() {
           </button>
         </div>
       )}
-      <svg ref={cursor} className="agent" width="34" height="34" viewBox="0 0 28 28" aria-hidden="true">
+      <svg ref={cursor} className="agent" width="46" height="46" viewBox="0 0 28 28" aria-hidden="true">
         <path d="M5 3.8Q3 3 3.8 5L9.6 19.6Q10.5 21.6 11.4 19.6L13.3 14.4Q13.6 13.6 14.4 13.3L19.6 11.4Q21.6 10.5 19.6 9.6Z" fill="#8f7cff" stroke="#fff" strokeWidth="0.8" strokeLinejoin="round" />
+        <rect x="16" y="-14" width="52" height="13" rx="6.5" fill="#fff" />
+        <text x="42" y="-4.8" textAnchor="middle" fontSize="8" fontWeight="700" fill="#0c0d16">follow me</text>
       </svg>
     </>
   );
