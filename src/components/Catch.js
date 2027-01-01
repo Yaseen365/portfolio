@@ -223,7 +223,7 @@ export default function Catch() {
                 const court = volley(dt, { cx, floor, playing: duel > 0.5 && lift < 0.02 });
         court.says.forEach(([i, text]) => say(players[i], text, true));
         const places = court.places;
-        const opacity = mix(0.7, 0.15);
+        const opacity = mix(0.7, 0.5);
         const layer = duel > 0.5 ? "5" : "";
 
         players.forEach((p, i) => {

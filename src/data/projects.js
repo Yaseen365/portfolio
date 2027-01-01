@@ -1,9 +1,24 @@
-export const projects = ["one", "two", "three"].map((n) => ({
-  title: `Project ${n}`,
-  details: `This is placeholder text for project ${n}.
+export const projects = [
+  {
+    title: "Corporate website",
+    details: `Freelance work for a trading and consulting company in Kuwait.
 
-The problem: what needed solving, and for whom.
-What I built: the agent, its tools and how it decides.
-Stack: the models and frameworks used.
-Status: planned, in progress or live.`,
-}));
+What I did: gathered requirements, then built, deployed and maintained a responsive site using AI-assisted development, checking and customising the generated code.
+Stack: Next.js, TypeScript, Cloudflare, Vercel, Web3Forms, Google Apps Script.
+Status: delivered.`,
+  },
+  {
+    title: "Social network analysis",
+    details: `Coursework on social network data.
+
+What I built: cleaned and explored the data, then wrote "People You May Know" and "Pages You Might Like" recommendations.
+Stack: Python, JSON, Jupyter Notebook.`,
+  },
+  {
+    title: "News aggregator",
+    details: `Search for news by topic.
+
+What I built: fetches articles from NewsAPI, parses the JSON and shows matching headlines.
+Stack: Python, Requests, NewsAPI.`,
+  },
+];
