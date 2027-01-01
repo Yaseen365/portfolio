@@ -30,7 +30,9 @@ export default function Catch() {
     function begin() {
       if (nodes.length) return;
       const phone = () => window.innerWidth < 700;
-      const level = () => window.innerHeight * (phone() ? rand(0.8, 0.9) : rand(0.46, 0.72));
+      const level = () => phone()
+        ? document.querySelector("h1").getBoundingClientRect().top + window.scrollY - 50 // just above the name
+        : window.innerHeight * rand(0.46, 0.72);
       const spot = (i) =>
         window.innerWidth * (phone() ? (i ? rand(0.6, 0.85) : rand(0.08, 0.38)) : (i ? rand(0.9, 0.95) : rand(0.76, 0.83)));
 
@@ -144,7 +146,7 @@ export default function Catch() {
           ball.y = pointer.y;
           players.forEach((p, i) => {
             p.tx = pointer.x + (i ? 45 : -60);
-            p.ty = clamp(pointer.y + 90, window.innerHeight * 0.46, window.innerHeight * 0.9);
+            p.ty = clamp(pointer.y + 90, phone() ? 60 : window.innerHeight * 0.46, window.innerHeight * 0.9);
             p.hop = Math.abs(Math.sin(now / 160 + i * 1.7)) * clamp((p.y - pointer.y) * 0.35, 0, 60);
           });
           if (Math.random() < dt * 0.8) say(players[Math.random() < 0.5 ? 0 : 1], "🥺 give it");
@@ -156,7 +158,7 @@ export default function Catch() {
             // only the catcher moves: they run to where the ball is going
             to.tx = spot(1 - owner);
             to.ty = level();
-            const flight = rand(0.9, 1.2);
+            const flight = phone() ? rand(0.6, 0.75) : rand(0.9, 1.2); // lower arcs on phones
             miss = Math.random() < 0.1;
             const dir = to.tx > from.x ? 1 : -1; // a miss carries on the way it was thrown
             const overshoot = miss ? dir * (dir < 0 ? rand(100, 280) : rand(40, 100)) : 0;
@@ -186,7 +188,7 @@ export default function Catch() {
             const i = Math.abs(players[0].x - ball.x) < Math.abs(players[1].x - ball.x) ? 0 : 1;
             const p = players[i];
             p.tx = ball.x - 3;
-            p.ty = clamp(ball.y + 5, window.innerHeight * 0.4, window.innerHeight - 50);
+            p.ty = clamp(ball.y + 5, phone() ? 60 : window.innerHeight * 0.4, window.innerHeight - 50);
             if (Math.abs(p.x + 3 - ball.x) < 16 && Math.abs(p.y - ball.y) < 60) {
               owner = i;
               ball.state = "held";

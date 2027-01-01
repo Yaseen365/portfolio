@@ -10,11 +10,12 @@ export default function NetworkBackground() {
     const canvas = ref.current;
     const g = canvas.getContext("2d");
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lite = window.matchMedia("(pointer: coarse)").matches; // phones and tablets
     const mouse = { x: -999, y: -999 };
     const move = (e) => { mouse.x = e.clientX; mouse.y = e.clientY; };
     window.addEventListener("pointermove", move);
 
-    const nodes = Array.from({ length: window.innerWidth < 700 ? 34 : 65 }, () => ({
+    const nodes = Array.from({ length: lite ? 22 : 65 }, () => ({
       hx: Math.random() * window.innerWidth,
       hy: Math.random() * window.innerHeight,
       vx: (Math.random() - 0.5) * 0.3,
@@ -22,7 +23,7 @@ export default function NetworkBackground() {
       x: 0, y: 0, glow: 0,
     }));
     const packets = Array.from({ length: 48 }, (_, i) => ({
-      from: nodes[i % 29], to: nodes[(i + 1) % 29], t: Math.random(),
+      from: nodes[i % 19], to: nodes[(i + 1) % 19], t: Math.random(),
     }));
 
     const line = (a, b, color) => {
@@ -43,10 +44,16 @@ export default function NetworkBackground() {
     let last = 0, depth = 0, frame;
 
     function draw(now) {
-      const w = window.innerWidth, h = window.innerHeight;
+      // phones draw every other frame, which is plenty for a slow background
+      if (lite && now - last < 30) {
+        frame = requestAnimationFrame(draw);
+        return;
+      }
+      // the canvas size stays put when the phone's address bar moves
+      const w = canvas.clientWidth, h = canvas.clientHeight;
 
       // draw at the screen's real resolution, so phones stay sharp
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      const ratio = lite ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
         canvas.width = Math.round(w * ratio);
         canvas.height = Math.round(h * ratio);
@@ -110,7 +117,7 @@ export default function NetworkBackground() {
         g.save();
         g.strokeStyle = "rgba(255,190,225,0.95)";
         g.shadowColor = "#ff2e88";
-        g.shadowBlur = 16;
+        g.shadowBlur = lite ? 0 : 16;
         g.lineWidth = 2;
         g.beginPath();
         g.moveTo(cx, cy);
@@ -138,7 +145,7 @@ export default function NetworkBackground() {
         n.glow *= 0.93;
       });
 
-      packets.slice(0, 14 + Math.round(34 * s)).forEach((p) => {
+      packets.slice(0, lite ? 8 : 14 + Math.round(34 * s)).forEach((p) => {
         p.t += 0.006 * dt;
         if (p.t >= 1) {
           p.to.glow = 1;

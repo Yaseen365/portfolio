@@ -165,3 +165,8 @@ section h2 { width: fit-content; }
 
 .shadow { position: fixed; left: 0; top: 0; z-index: 4; width: 14px; height: 5px; border-radius: 50%; background: #000; pointer-events: none; opacity: 0; }
 
+html { overflow-x: clip; }
+.network { height: 100lvh; }
+@media (max-width: 700px) {
+  header { justify-content: flex-start; padding-top: max(170px, 23svh); gap: 20px; }
+}
